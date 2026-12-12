@@ -151,16 +151,10 @@ add_project_arguments(cflags,
                       language: 'c')
 
 subdir('data')
-subdir('help')
+# The package stages the upstream data and builds its private schema cache.
 subdir('po')
 subdir('third-party')
 subdir('lib')
 subdir('embed')
 subdir('src')
 subdir('tests')
-
-gnome.post_install(
-  gtk_update_icon_cache: true,
-  glib_compile_schemas: true,
-  update_desktop_database: true
-)

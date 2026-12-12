@@ -825,6 +825,16 @@ ephy_open_incognito_window (const char *uri)
   char *command;
   GError *error = NULL;
 
+  if (g_getenv ("DENIAL_WEB_BUNDLE")) {
+    g_autofree char *start = g_build_filename (g_getenv ("DENIAL_WEB_BUNDLE"), "start.sh", NULL);
+    const char *args[] = { start, "--incognito-mode", "--profile", ephy_profile_dir (), "--", uri, NULL };
+    if (!g_spawn_async (NULL, (char **)args, NULL, G_SPAWN_DEFAULT, NULL, NULL, NULL, &error)) {
+      g_warning ("Couldn't open private window: %s", error->message);
+      g_error_free (error);
+    }
+    return;
+  }
+
   command = g_strdup_printf ("epiphany --incognito-mode --profile %s ", ephy_profile_dir ());
 
   if (uri) {

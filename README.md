@@ -1,4 +1,16 @@
-# GNOME Web
+# Epiphany for Denial · 词典笔浏览器
+
+这是 [GNOME Web](https://gitlab.gnome.org/GNOME/epiphany) 的词典笔移植分支。网页在本机通过 WebKitGTK 4.1 渲染，Flutter 提供横竖屏导航和中文菜单。当前目标是 RK3562 Orange V10、Linux 5.10.160 和 Denial Wayland 桌面。
+
+**安装**　在 Denial 启动器中更新框架到 0.1.49，然后到桌面应用中心安装「网页浏览器（测试版）」。[安装器与设备支持](https://github.com/Magniswan/denial-port)。
+
+**使用**　点地址栏旁的 ⋮ 管理书签、历史和下载，也可以缩放网页、查找内容、设置主页、选择搜索引擎或开启无痕窗口。点数字切换标签。Orange 当前固件缺少 WebKit 进程沙箱需要的用户命名空间。无痕窗口仅用于隔离浏览数据，下载文件仍会保留。
+
+**源码**　`pen` 是词典笔分支，源自 GNOME Web [43.1](https://gitlab.gnome.org/GNOME/epiphany/-/tree/43.1)，基线提交 `e21c2e68f34fcf23ca560088479e13c9929a4c36`。仓库的 `main` 保留上游快照。词典笔移植代码采用 **GPL-3.0-or-later**，详见 [COPYING](COPYING)。保留 GNOME Web 原作者署名和各第三方文件的授权。
+
+[构建、测试与上游同步](pen/README.md) · [Flutter 界面](pen/lib) · [原生导航](src/pen-toolbar.c) · [书签、历史与下载](src/pen-library.c)
+
+## GNOME Web 上游说明
 
 GNOME Web (codename: Epiphany) is a GNOME web browser based on
 [the WebKit rendering engine](https://webkit.org/). The codename means "a

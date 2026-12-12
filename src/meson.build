@@ -46,6 +46,7 @@ libephymain_sources = [
   'ephy-tab-view.c',
   'ephy-web-extension-dialog.c',
   'ephy-window.c',
+  'pen-toolbar.c', 'pen-library.c',
   'context-menu-commands.c',
   'preferences/clear-data-view.c',
   'preferences/ephy-data-view.c',
@@ -66,6 +67,7 @@ libephymain_sources = [
 ]
 
 libephymain_deps = [
+  dependency('flutter-embedder'),
   config_h,
   ephyembed_dep,
   ephymisc_dep,

@@ -23,6 +23,7 @@
 
 #include "config.h"
 #include "ephy-window.h"
+#include "pen-toolbar.h"
 
 #include "context-menu-commands.h"
 #include "ephy-action-bar.h"
@@ -152,6 +153,7 @@ struct _EphyWindow {
   HdyApplicationWindow parent_instance;
 
   GtkWidget *main_deck;
+  GtkWidget *pen_toolbar;
   EphyFullscreenBox *fullscreen_box;
   GtkWidget *window_handle;
   GtkBox *titlebar_box;
@@ -3137,7 +3139,7 @@ ephy_window_state_event (GtkWidget           *widget,
     }
 
     ephy_fullscreen_box_set_fullscreen (window->fullscreen_box, fullscreen && window->show_fullscreen_header_bar);
-    gtk_widget_set_visible (GTK_WIDGET (window->titlebar_box), !fullscreen || window->show_fullscreen_header_bar);
+    gtk_widget_hide (GTK_WIDGET (window->titlebar_box));
 
     window->show_fullscreen_header_bar = FALSE;
 
@@ -3569,6 +3571,7 @@ ephy_window_constructed (GObject *object)
 {
   EphyWindow *window;
   GtkBox *box;
+  GtkWidget *layout;
   GAction *action;
   GActionGroup *action_group;
   GSimpleActionGroup *simple_action_group;
@@ -3679,7 +3682,7 @@ ephy_window_constructed (GObject *object)
   box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 0));
   window->titlebar_box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 0));
 
-  if (g_settings_get_boolean (EPHY_SETTINGS_MAIN, EPHY_PREFS_ASK_FOR_DEFAULT) &&
+  if (!g_getenv ("DENIAL_WEB_BUNDLE") && g_settings_get_boolean (EPHY_SETTINGS_MAIN, EPHY_PREFS_ASK_FOR_DEFAULT) &&
       !is_browser_default () &&
       !ephy_profile_dir_is_web_application ())
     add_default_browser_question (box);
@@ -3694,11 +3697,20 @@ ephy_window_constructed (GObject *object)
 
   gtk_container_add (GTK_CONTAINER (window->main_deck), GTK_WIDGET (window->fullscreen_box));
   gtk_container_add (GTK_CONTAINER (window->main_deck), GTK_WIDGET (window->pages_view));
-  gtk_container_add (GTK_CONTAINER (window), GTK_WIDGET (window->main_deck));
+  layout = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+  window->pen_toolbar = pen_toolbar_new (window, window->main_deck);
+  gtk_box_pack_start (GTK_BOX (layout), window->pen_toolbar, FALSE, FALSE, 0);
+  gtk_box_pack_start (GTK_BOX (layout), window->main_deck, TRUE, TRUE, 0);
+  gtk_container_add (GTK_CONTAINER (window), layout);
+  gtk_widget_show (layout);
+  gtk_widget_show (window->pen_toolbar);
+  gtk_widget_set_no_show_all (GTK_WIDGET (window->action_bar), TRUE);
+  gtk_widget_hide (GTK_WIDGET (window->action_bar));
   gtk_widget_show (GTK_WIDGET (window->main_deck));
   gtk_widget_show (GTK_WIDGET (window->pages_view));
   gtk_widget_show (GTK_WIDGET (window->fullscreen_box));
-  gtk_widget_show (GTK_WIDGET (window->titlebar_box));
+  gtk_widget_set_no_show_all (GTK_WIDGET (window->titlebar_box), TRUE);
+  gtk_widget_hide (GTK_WIDGET (window->titlebar_box));
   gtk_widget_show (GTK_WIDGET (box));
   gtk_widget_show (GTK_WIDGET (window->tab_view));
   gtk_widget_show (GTK_WIDGET (window->tab_bar));
@@ -3943,6 +3955,10 @@ ephy_window_activate_location (EphyWindow *window)
 {
   EphyTitleWidget *title_widget;
 
+  if (window->pen_toolbar) {
+    pen_toolbar_focus_address (window->pen_toolbar);
+    return;
+  }
   if (!(window->chrome & EPHY_WINDOW_CHROME_LOCATION))
     return;
 
@@ -3970,13 +3986,18 @@ ephy_window_location_search (EphyWindow *window)
   EphySearchEngineManager *search_engine_manager = ephy_embed_shell_get_search_engine_manager (embed_shell);
   EphySearchEngine *default_engine = ephy_search_engine_manager_get_default_engine (search_engine_manager);
   const char *bang = ephy_search_engine_get_bang (default_engine);
-  char *entry_text = g_strconcat (bang, " ", NULL);
+  g_autofree char *entry_text = NULL;
+
+  if (window->pen_toolbar) {
+    pen_toolbar_focus_address (window->pen_toolbar);
+    return;
+  }
+  entry_text = g_strconcat (bang, " ", NULL);
 
   gtk_window_set_focus (GTK_WINDOW (window), GTK_WIDGET (location_gtk_entry));
   gtk_entry_set_text (location_gtk_entry, entry_text);
   gtk_editable_set_position (GTK_EDITABLE (location_gtk_entry), strlen (entry_text));
 
-  g_free (entry_text);
 }
 
 /**

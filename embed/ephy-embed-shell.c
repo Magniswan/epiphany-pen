@@ -766,7 +766,8 @@ initialize_web_process_extensions (WebKitWebContext *web_context,
 #if DEVELOPER_MODE
   webkit_web_context_set_web_extensions_directory (web_context, BUILD_ROOT "/embed/web-process-extension");
 #else
-  webkit_web_context_set_web_extensions_directory (web_context, EPHY_WEB_PROCESS_EXTENSIONS_DIR);
+  webkit_web_context_set_web_extensions_directory (web_context, g_getenv ("DENIAL_WEB_EXTENSIONS") ?
+                                                  g_getenv ("DENIAL_WEB_EXTENSIONS") : EPHY_WEB_PROCESS_EXTENSIONS_DIR);
 #endif
 
   private_profile = priv->mode == EPHY_EMBED_SHELL_MODE_PRIVATE || priv->mode == EPHY_EMBED_SHELL_MODE_INCOGNITO || priv->mode == EPHY_EMBED_SHELL_MODE_AUTOMATION;

@@ -1,2 +1,5 @@
 /_build/
 /build/
+/pen/.dart_tool/
+/pen/build/
+/pen/.flutter-plugins-dependencies

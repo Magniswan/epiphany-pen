@@ -185,7 +185,7 @@ main (int   argc,
   g_setenv ("PULSE_PROP_application.icon_name", APPLICATION_ID, TRUE);
 
   /* Initialize the i18n stuff */
-  bindtextdomain (GETTEXT_PACKAGE, LOCALEDIR);
+  bindtextdomain (GETTEXT_PACKAGE, g_getenv ("DENIAL_WEB_LOCALE") ? g_getenv ("DENIAL_WEB_LOCALE") : LOCALEDIR);
   bind_textdomain_codeset (GETTEXT_PACKAGE, "UTF-8");
   textdomain (GETTEXT_PACKAGE);
 

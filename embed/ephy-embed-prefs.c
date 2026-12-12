@@ -474,6 +474,16 @@ webkit_pref_callback_hardware_acceleration_policy (GSettings  *settings,
 {
   EphyPrefsWebHardwareAccelerationPolicy value;
 
+  if (g_getenv ("DENIAL_WEB_PROCESS_PRELOAD")) {
+    webkit_settings_set_enable_webgl (webkit_settings, TRUE);
+    webkit_settings_set_enable_2d_canvas_acceleration (webkit_settings, TRUE);
+    webkit_settings_set_hardware_acceleration_policy (webkit_settings, WEBKIT_HARDWARE_ACCELERATION_POLICY_ALWAYS);
+    if (webkit_settings_get_hardware_acceleration_policy (webkit_settings) != WEBKIT_HARDWARE_ACCELERATION_POLICY_ALWAYS)
+      g_error ("Denial Web: WebKit could not enable GPU compositing");
+    g_message ("Denial Web: WebKit GPU compositing enabled");
+    return;
+  }
+
   value = g_settings_get_enum (settings, key);
   switch (value) {
     case EPHY_PREFS_WEB_HARDWARE_ACCELERATION_POLICY_ALWAYS:

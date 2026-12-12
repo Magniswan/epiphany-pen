@@ -67,7 +67,8 @@ sync_chromes_visibility (EphyActionBar *action_bar)
 static void
 update_revealer (EphyActionBar *action_bar)
 {
-  gboolean reveal = action_bar->can_reveal &&
+  gboolean reveal = !g_getenv ("DENIAL_WEB_BUNDLE") &&
+                    action_bar->can_reveal &&
                     (action_bar->adaptive_mode == EPHY_ADAPTIVE_MODE_NARROW);
 
   if (reveal)

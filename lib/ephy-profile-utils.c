@@ -101,6 +101,9 @@ ephy_profile_utils_do_migration (const char *profile_directory,
   int i = 2; /* index for argv, start filling at 2. */
   g_auto (GStrv) envp = NULL;
 
+  if (g_getenv ("DENIAL_WEB_MIGRATOR"))
+    argv[0] = g_getenv ("DENIAL_WEB_MIGRATOR");
+
   envp = g_environ_setenv (g_get_environ (),
                            "EPHY_LOG_MODULES", "ephy-profile",
                            TRUE);
